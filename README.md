@@ -1,6 +1,6 @@
 # Cranbrook Investing Club Desk
 
-A stock-research practice site for the Cranbrook middle school investing club. Students search a company, read the live price, 52-week range, P/E, sales growth, and headlines, then make and save a Buy/Hold/Sell call.
+A stock-research practice site for the Cranbrook middle school investing club. Students search a company, read the live price, 52-week range, P/E, sales growth, and headlines, then trade in their MarketWatch VSE portfolio.
 
 ETFs get their own page: live price and 52-week range, plus a "Basket Facts" section where students use Google buttons to find what the fund tracks, its top holding, how many companies it holds, and its fee (the free data plan can't see inside funds).
 
@@ -23,6 +23,5 @@ Open `config.js` on GitHub, click the pencil icon, edit, then **Commit changes**
 ## Notes
 
 - Live data comes from Finnhub (finnhub.io). School filters must allow that site.
-- Student picks are saved in each student's browser on that device. Clearing browsing data erases them.
 - The data key is visible in the page code. It's a free key, so if it's ever misused, make a new one at finnhub.io and update `config.js`.
 - Practice tool for learning, not financial advice.

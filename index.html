@@ -133,12 +133,6 @@ h1,h2,h3{margin:0}
 .sig-list li:last-child{border:0}
 .sig-list .ic{width:18px;flex:none;text-align:center;font-weight:700}
 .ic.g{color:var(--up)}.ic.r{color:var(--down)}.ic.n{color:var(--flat)}
-.calls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.call{border:2px solid var(--line);background:#fff;border-radius:3px;padding:10px 4px;font-family:var(--cond);font-weight:700;font-size:20px;cursor:pointer;letter-spacing:.5px}
-.call:hover{border-color:var(--ink)}
-.call.sel.buy{background:var(--up);border-color:var(--up);color:#fff}
-.call.sel.hold{background:#8a8a8a;border-color:#8a8a8a;color:#fff}
-.call.sel.sell{background:var(--down);border-color:var(--down);color:#fff}
 textarea{width:100%;border:1px solid #bbb;border-radius:3px;padding:10px;min-height:70px;resize:vertical;outline:none}
 textarea:focus{border-color:var(--ink)}
 .toast{display:none;background:#e3f4e8;border:1px solid #b6dfc3;color:#0a5c27;font-weight:600;font-size:13px;padding:10px 12px;border-radius:3px;margin-top:10px}
@@ -169,18 +163,6 @@ textarea:focus{border-color:var(--ink)}
 .alert{border:1px solid #f0c36d;background:#fff8e6;border-radius:3px;padding:12px 14px;font-size:14px;margin:14px 0}
 .alert.red{border-color:#f1b0ad;background:#fdf0ef}
 
-/* picks */
-.pk-table{width:100%;border-collapse:collapse;font-size:14px}
-.pk-table th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute);text-align:left;padding:8px 6px;border-bottom:2px solid var(--ink)}
-.pk-table td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.pk-table td.num,.pk-table th.num{text-align:right}
-.pk-sym{font-family:var(--cond);font-weight:700;font-size:17px;cursor:pointer}
-.pk-sym:hover{color:var(--accent)}
-.pill{display:inline-block;font-family:var(--cond);font-weight:700;font-size:14px;color:#fff;border-radius:2px;padding:1px 8px}
-.pill.buy{background:var(--up)}.pill.hold{background:#8a8a8a}.pill.sell{background:var(--down)}
-.pk-why{font-size:12px;color:var(--mute);margin-top:2px;max-width:320px}
-.del{background:none;border:0;color:#aaa;cursor:pointer;font-size:12px}
-.del:hover{color:var(--down)}
 .foot{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;font-size:12px;color:var(--mute)}
 input.txt{width:100%;border:1px solid #bbb;border-radius:3px;padding:10px;outline:none}
 input.txt:focus{border-color:var(--ink)}
@@ -209,7 +191,6 @@ code{background:var(--soft);padding:1px 4px;border-radius:2px}
       <div class="dd"></div>
     </div>
     <nav class="nav">
-      <button id="navPicks">★ <span class="lbl">My Picks</span></button>
       <a id="navVSE" href="https://www.marketwatch.com/games" target="_blank" rel="noopener">↗ <span class="lbl">VSE Game</span></a>
       <a id="navClub" href="#" target="_blank" rel="noopener" style="display:none">↗ <span class="lbl">Club Page</span></a>
       <button id="navSet" title="Teacher settings">⚙</button>
@@ -304,11 +285,6 @@ function cls(n){ return n>0?'up':n<0?'down':'flat'; }
 function sign(n,d=2){ return (n>0?'+':'')+fmt(n,d); }
 
 /* storage */
-let storageOK=true; let memPicks=[];
-try{ localStorage.setItem('__td','1'); localStorage.removeItem('__td'); }catch(e){ storageOK=false; }
-const PK='tickerdesk_picks_v1';
-function loadPicks(){ try{ return JSON.parse(localStorage.getItem(PK)||'[]'); }catch(e){ return memPicks; } }
-function savePicks(l){ memPicks=l; try{ localStorage.setItem(PK,JSON.stringify(l)); }catch(e){} }
 
 /* =========================================================
    LIVE DATA (Finnhub)
@@ -436,7 +412,7 @@ function setSub(){
   $('#subbar').innerHTML = `<span>POPULAR:</span>`+POPULAR.map(([s])=>`<a data-s="${s}">${s}</a>`).join('')+(ETF_LIST.length?`<span style="margin-left:8px">ETFs:</span>`+ETF_LIST.map(([s])=>`<a data-s="${s}">${s}</a>`).join(''):'');
   $('#subbar').querySelectorAll('a').forEach(a=>a.onclick=()=>openQuote(a.dataset.s));
 }
-function go(v){ view=v; window.scrollTo(0,0); ({home:viewHome,quote:viewQuote,picks:viewPicks,settings:viewSettings}[v]||viewHome)(); }
+function go(v){ view=v; window.scrollTo(0,0); ({home:viewHome,quote:viewQuote,settings:viewSettings}[v]||viewHome)(); }
 
 /* ---------- HOME ---------- */
 function viewHome(){
@@ -444,7 +420,7 @@ function viewHome(){
   <section class="hero">
     <div class="small muted" style="font-weight:700;letter-spacing:.5px">STOCK RESEARCH · PRACTICE TOOL</div>
     <h1>Look up any company. Read the real numbers. Make your call.</h1>
-    <p>Search a company or an ETF to see its live price, key numbers, and latest headlines. Then decide: buy, hold, or sell?</p>
+    <p>Search a company or an ETF to see its live price, key numbers, and latest headlines. Then decide what you'd do in your portfolio.</p>
     <div class="search" id="heroSearch"><span class="mag">🔍</span><input type="text" placeholder="Try Nike, Roblox, Gatorade, or S&amp;P 500" autocomplete="off" spellcheck="false"><div class="dd"></div></div>
   </section>
   ${!getKey()?`<div class="alert">⚠ Live data isn't set up yet. Teacher: click ⚙ in the top bar to add the data key.</div>`:''}
@@ -452,12 +428,10 @@ function viewHome(){
   <div class="pop" id="pop">${POPULAR.map(([s,n])=>`<div class="pop-item" data-s="${s}"><div class="sym">${s}</div><div class="nm">${esc(n)}</div><div class="px small muted" style="font-weight:600">View quote →</div></div>`).join('')}</div>
   ${ETF_LIST.length?`<h2 class="sec-h" style="margin-top:26px">Popular ETFs <span class="small muted" style="text-transform:none;font-family:var(--sans);font-weight:600;letter-spacing:0">· one ticker, a whole basket of companies</span></h2>
   <div class="pop">${ETF_LIST.map(([s,d])=>`<div class="pop-item" data-s="${s}"><div class="sym">${s}<span class="etf-badge">ETF</span></div><div class="nm">${esc(d)}</div><div class="px small muted" style="font-weight:600">View fund →</div></div>`).join('')}</div>`:''}
-  ${loadPicks().length?`<div style="margin-top:22px"><a href="#" id="seePicks" style="font-weight:700">★ You have ${loadPicks().length} saved pick${loadPicks().length>1?'s':''} →</a></div>`:''}
   <div class="foot">Practice tool for learning — not financial advice. Prices may be delayed.</div>`;
   wireSearch($('#heroSearch'));
   setTimeout(()=>$('#heroSearch input').focus(),30);
   app.querySelectorAll('.pop-item').forEach(el=>el.onclick=()=>openQuote(el.dataset.s));
-  const sp=$('#seePicks'); if(sp) sp.onclick=e=>{e.preventDefault(); go('picks');};
 
 }
 
@@ -567,17 +541,6 @@ function viewQuote(){
         <div class="small muted">The signal only looks at two numbers. It doesn't read the news — you do.</div>
       </section>
 
-      <section class="card">
-        <h2 class="sec-h">Your Call</h2>
-        <div class="small muted">Read the numbers and headlines. What would you do?</div>
-        <div class="calls">
-          <button class="call buy" data-c="buy">BUY</button><button class="call hold" data-c="hold">HOLD</button><button class="call sell" data-c="sell">SELL</button>
-        </div>
-        <textarea id="why" placeholder="Why? (one or two sentences — mention a number or a headline)"></textarea>
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="savePick">★ Save to My Picks</button></div>
-        <div class="small" id="saveErr" style="color:var(--down);font-weight:600;margin-top:6px"></div>
-        <div class="toast" id="toast"></div>
-      </section>
 
       <div class="vse"><span>Ready to trade it with virtual money?</span><a class="btn sm" href="${esc(VSE_URL)}" target="_blank" rel="noopener">Open VSE ↗</a></div>${clubBox()}
 
@@ -594,18 +557,6 @@ function viewQuote(){
   <div class="foot">Data from Finnhub. Practice tool for learning — not financial advice.</div>`;
 
   app.querySelectorAll('.help-tag').forEach(b=>b.onclick=()=>$('#x-'+b.dataset.x).classList.toggle('show'));
-  app.querySelectorAll('.call').forEach(b=>b.onclick=()=>{ Q.call=b.dataset.c; app.querySelectorAll('.call').forEach(x=>x.classList.toggle('sel',x===b)); $('#saveErr').textContent=''; });
-  $('#why').oninput=e=>Q.why=e.target.value;
-  $('#savePick').onclick=()=>{
-    if(!Q.call){ $('#saveErr').textContent='Pick BUY, HOLD, or SELL first.'; return; }
-    if(Q.saved){ $('#saveErr').textContent='Already saved. Find it in My Picks.'; return; }
-    Q.saved=true;
-    const rec={id:Date.now(), date:today(), sym:Q.sym, name:Q.name, price:Q.price, call:Q.call, why:Q.why.trim(), signal:sg.s, pe:Q.pe, rev:Q.rev};
-    const l=loadPicks(); l.unshift(rec); savePicks(l);
-    const t=$('#toast'); t.innerHTML=`Saved! You called <b>${SIG[Q.call]}</b> on ${esc(Q.sym)} at ${usd(Q.price)}. <a href="#" id="toPicks">See My Picks →</a>`; t.classList.add('show');
-    $('#toPicks').onclick=e=>{e.preventDefault(); go('picks');};
-    $('#savePick').textContent='✓ Saved';
-  };
 }
 
 function clubURL(){ return (typeof CLUB_SITE_URL!=='undefined' && CLUB_SITE_URL) ? CLUB_SITE_URL : ''; }
@@ -659,7 +610,7 @@ function viewEtf(){
 
       <section class="card">
         <h2 class="sec-h">Basket Facts · You're the Researcher</h2>
-        <div class="small muted">Live data can't see inside funds, so use the Google buttons and fill these in. Your answers save with your pick.</div>
+        <div class="small muted">Live data can't see inside funds, so use the Google buttons and fill these in.</div>
 
         <div class="bf-row">
           <div class="bf-top"><span class="bf-q">1. What does it track?</span>${g('what does '+s+' ETF track','What does it track?')}</div>
@@ -707,17 +658,6 @@ function viewEtf(){
         </ul>
       </section>
 
-      <section class="card">
-        <h2 class="sec-h">Your Call</h2>
-        <div class="small muted">Look at the basket, the fee, and the price. What would you do?</div>
-        <div class="calls">
-          <button class="call buy" data-c="buy">BUY</button><button class="call hold" data-c="hold">HOLD</button><button class="call sell" data-c="sell">SELL</button>
-        </div>
-        <textarea id="why" placeholder="Why? (mention something about the basket or the fee)"></textarea>
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="savePick">★ Save to My Picks</button></div>
-        <div class="small" id="saveErr" style="color:var(--down);font-weight:600;margin-top:6px"></div>
-        <div class="toast" id="toast"></div>
-      </section>
 
       <div class="vse"><span>Ready to trade it with virtual money?</span><a class="btn sm" href="${esc(VSE_URL)}" target="_blank" rel="noopener">Open VSE ↗</a></div>${clubBox()}
 
@@ -743,70 +683,6 @@ function viewEtf(){
     ['bfCountTag','bfFeeTag'].forEach(id=>{ const b=$('#'+id+' .help-tag'); if(b) b.onclick=()=>$('#x-'+b.dataset.x).classList.toggle('show'); });
   };
   ['bfTrack','bfTop','bfCount','bfFee'].forEach(id=>$('#'+id).oninput=upd); upd();
-  app.querySelectorAll('.call').forEach(b=>b.onclick=()=>{ Q.call=b.dataset.c; app.querySelectorAll('.call').forEach(x=>x.classList.toggle('sel',x===b)); $('#saveErr').textContent=''; });
-  $('#why').oninput=e=>Q.why=e.target.value;
-  $('#savePick').onclick=()=>{
-    if(!Q.call){ $('#saveErr').textContent='Pick BUY, HOLD, or SELL first.'; return; }
-    if(Q.saved){ $('#saveErr').textContent='Already saved. Find it in My Picks.'; return; }
-    Q.saved=true;
-    const rec={id:Date.now(), date:today(), sym:Q.sym, name:Q.name, price:Q.price, call:Q.call, why:Q.why.trim(), etf:true, facts:{...F}};
-    const l=loadPicks(); l.unshift(rec); savePicks(l);
-    const t=$('#toast'); t.innerHTML=`Saved! You called <b>${SIG[Q.call]}</b> on ${esc(Q.sym)} at ${usd(Q.price)}. <a href="#" id="toPicks">See My Picks →</a>`; t.classList.add('show');
-    $('#toPicks').onclick=e=>{e.preventDefault(); go('picks');};
-    $('#savePick').textContent='✓ Saved';
-  };
-}
-
-/* ---------- MY PICKS ---------- */
-function viewPicks(){
-  const l=loadPicks();
-  app.innerHTML=`
-  <h1 class="q-name" style="margin-bottom:4px">My Picks</h1>
-  <p class="muted" style="margin-top:0">Your saved calls, with today's live price. Were you right?</p>
-  ${!storageOK?`<div class="alert">This browser can't save picks — they'll disappear when you close the page. Use "Copy my picks" to keep them.</div>`:''}
-  ${l.length?`
-  <table class="pk-table">
-    <thead><tr><th>Stock</th><th>Your call</th><th class="num hide-m">Picked</th><th class="num">Price then</th><th class="num">Price now</th><th class="num">Change</th><th>Result</th><th></th></tr></thead>
-    <tbody>${l.map(r=>`<tr data-id="${r.id}">
-      <td><span class="pk-sym" data-s="${esc(r.sym)}">${esc(r.sym)}</span>${r.etf?'<span class="etf-badge">ETF</span>':''}<div class="small muted">${esc(r.name)}</div></td>
-      <td><span class="pill ${r.call}">${SIG[r.call]}</span>${r.why?`<div class="pk-why">${esc(r.why)}</div>`:''}</td>
-      <td class="num hide-m small">${esc(r.date)}</td>
-      <td class="num">${usd(r.price)}</td>
-      <td class="num now"><span class="skel">$000.00</span></td>
-      <td class="num pct">—</td>
-      <td class="res small">—</td>
-      <td><button class="del" title="Delete">✕</button></td></tr>`).join('')}</tbody>
-  </table>
-  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="copyPicks">Copy my picks</button><span class="small muted" id="copyMsg" style="align-self:center"></span></div>`
-  :`<div class="alert">No picks yet. Search a company in the top bar, make your call, and save it.</div>`}`;
-  app.querySelectorAll('.pk-sym').forEach(el=>el.onclick=()=>{ const r=l.find(x=>x.sym===el.dataset.s); openQuote(el.dataset.s,{etf:r&&r.etf,name:r&&r.name}); });
-  app.querySelectorAll('.del').forEach(b=>b.onclick=()=>{
-    if(!b.dataset.arm){ b.dataset.arm='1'; b.textContent='Delete?'; b.style.color='var(--down)'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.arm; b.textContent='✕'; b.style.color=''; } },3000); return; }
-    const id=+b.closest('tr').dataset.id; savePicks(loadPicks().filter(x=>x.id!==id)); viewPicks();
-  });
-  const cp=$('#copyPicks'); if(cp) cp.onclick=async()=>{
-    const txt=loadPicks().map(r=>`${r.date} — ${r.sym} (${r.name}): ${SIG[r.call]} at ${usd(r.price)}${r.why?' — '+r.why:''}`).join('\n');
-    try{ await navigator.clipboard.writeText(txt); $('#copyMsg').textContent='Copied!'; }catch(e){ $('#copyMsg').textContent='Copy didn\'t work here — take a screenshot instead.'; }
-  };
-  // live prices
-  const syms=[...new Set(l.map(r=>r.sym))];
-  syms.forEach(async s=>{
-    let price=null, err=false;
-    try{ const q=await cached('q:'+s,()=>fh('quote',{symbol:s})); price=q&&q.c?q.c:null; }catch(e){ err=true; }
-    l.filter(r=>r.sym===s).forEach(r=>{
-      const tr=app.querySelector(`tr[data-id="${r.id}"]`); if(!tr) return;
-      if(price===null){ tr.querySelector('.now').textContent='—'; tr.querySelector('.res').textContent=err&&!getKey()?'Live data not set up':'No price'; return; }
-      const ch=(price-r.price)/r.price*100;
-      tr.querySelector('.now').textContent=usd(price);
-      tr.querySelector('.pct').innerHTML=`<span class="chg ${cls(ch)}">${sign(ch,1)}%</span>`;
-      let res;
-      if(Math.abs(ch)<1) res='<span class="muted">Too early to tell</span>';
-      else if(r.call==='buy') res= ch>0?'<b style="color:var(--up)">✓ Good call</b>':'<b style="color:var(--down)">✗ Down so far</b>';
-      else if(r.call==='sell') res= ch<0?'<b style="color:var(--up)">✓ Good call — it dropped</b>':'<b style="color:var(--down)">✗ It went up</b>';
-      else res= `<span class="muted">Held through a ${ch>0?'rise':'drop'}</span>`;
-      tr.querySelector('.res').innerHTML=res;
-    });
-  });
 }
 
 /* ---------- SETTINGS ---------- */
@@ -833,7 +709,6 @@ function viewSettings(){
    WIRING
    ========================================================= */
 $('#logo').onclick=()=>go('home');
-$('#navPicks').onclick=()=>go('picks');
 $('#navSet').onclick=()=>go('settings');
 $('#navVSE').href=VSE_URL;
 if(clubURL()){ const c=$('#navClub'); c.href=clubURL(); c.style.display=''; }
